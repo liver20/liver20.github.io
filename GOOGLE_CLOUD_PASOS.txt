@@ -1,0 +1,64 @@
+=== GUÍA RÁPIDA: VERIFICACIÓN DE GOOGLE OAUTH PARA SWIFT BROWSER ===
+
+BUENA NOTICIA:
+El scope que usa Swift Browser (https://www.googleapis.com/auth/drive.appdata) es un scope
+NO SENSIBLE (non-sensitive). Eso significa:
+- NO necesitas auditoría de seguridad CASA (que es de pago/compleja).
+- Solo necesitas verificación básica de marca (Brand Verification) en Google Cloud Console.
+
+------------------------------------------------------------
+PASO 1: PUBLICAR LA WEB Y POLÍTICA DE PRIVACIDAD (GRATIS)
+------------------------------------------------------------
+1. Edita "jamliver@gmail.com" en index.html, privacy.html y terms.html
+   poniendo tu correo real.
+2. Sube los 4 archivos (index.html, privacy.html, terms.html, logo-120x120.png) a:
+   - GitHub Pages (en tu repo, carpeta /docs o rama gh-pages), O
+   - Vercel (arrastra la carpeta y te da una URL https://swift-browser.vercel.app), O
+   - Un subdominio tuyo propio (ej. https://swift.tudominio.com).
+3. Verifica la propiedad de ese dominio en Google Search Console:
+   https://search.google.com/search-console (añade la etiqueta meta HTML en <head> de index.html
+   o un registro TXT en tu DNS).
+
+------------------------------------------------------------
+PASO 2: CONFIGURAR PANTALLA DE CONSENTIMIENTO OAUTH
+------------------------------------------------------------
+Entra en Google Cloud Console -> Google Auth Platform -> Branding / Audience:
+
+- App name: Swift Browser
+- User support email: jamliver@gmail.com
+- App logo: sube el archivo "logo-120x120.png" incluido en este ZIP.
+- Application home page: https://TU_DOMINIO/index.html
+- Application privacy policy link: https://TU_DOMINIO/privacy.html
+- Application terms of service link: https://TU_DOMINIO/terms.html
+- Authorized domains: añade TU_DOMINIO (ej. tudominio.com o github.io)
+- Developer contact information: jamliver@gmail.com
+
+------------------------------------------------------------
+PASO 3: SCOPES (PERMISO EXACTO)
+------------------------------------------------------------
+En Data Access -> Add or remove scopes, marca SOLO:
+- .../auth/userinfo.email
+- .../auth/drive.appdata
+
+Si Google te pide justificación en inglés, copia y pega esto:
+"Swift Browser is an Android web browser with an optional companion Chromium extension.
+It uses the non-sensitive scope https://www.googleapis.com/auth/drive.appdata solely to
+store and synchronize a single JSON file (swift_browser_sync_v2.json) containing the user's
+own bookmarks, browsing history, and browser settings inside the user's private hidden
+appDataFolder. No other Google Drive files are accessed, and no data is sent to any
+external server."
+
+------------------------------------------------------------
+PASO 4: PUBLICAR Y ENVIAR A VERIFICACIÓN
+------------------------------------------------------------
+1. Ve a Audience -> Publishing status -> pulsa "PUBLISH APP" (Publicar aplicación).
+2. Pulsa "Prepare for verification" y envía el formulario.
+3. Google suele aprobar la verificación de marca + drive.appdata en 2 a 5 días laborables.
+
+------------------------------------------------------------
+NOTA IMPORTANTE SOBRE SHA-1 (ANDROID)
+------------------------------------------------------------
+Asegúrate de tener en Clients -> Android Client:
+- Package name: com.swift.browser
+- SHA-1: el SHA-1 del keystore con el que firmas tu APK (lo puedes ver en Swift Browser ->
+  Ajustes -> Acerca de, o ejecutando: keytool -list -v -keystore "%USERPROFILE%\.android\debug.keystore" -alias androiddebugkey -storepass android -keypass android)
